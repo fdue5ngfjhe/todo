@@ -1,9 +1,18 @@
 import { prisma } from "../db/prisma";
 import { CreateTaskInput, UpdateTaskInput } from "../validators/taskSchema";
-import { Task } from "@prisma/client";
+
+// نوع رکورد وظیفه (مستقل از prisma generate تا تست‌ها بدون کلاینت تولیدشده هم کامپایل شوند)
+type TaskRecord = {
+    id: number;
+    title: string;
+    description: string | null;
+    status: "incomplete" | "in_progress" | "completed";
+    createdAt: Date;
+    updatedAt: Date | null;
+};
 
 // تبدیل خروجی Prisma به فرمت مورد انتظار فرانت
-function formatTask(task: Task) {
+function formatTask(task: TaskRecord) {
     return {
         id: task.id,
         title: task.title,
