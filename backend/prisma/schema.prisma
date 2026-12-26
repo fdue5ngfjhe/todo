@@ -13,13 +13,20 @@ enum TaskStatus {
   completed
 }
 
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
 model Task {
-  id          Int        @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   title       String
   description String?
-  status      TaskStatus @default(incomplete)
-  createdAt   DateTime   @default(now()) @map("created_at")
-  updatedAt   DateTime?  @updatedAt @map("updated_at") // علامت ? برای جلوگیری از خطای رکوردهای قبلی
+  status      TaskStatus   @default(incomplete)
+  priority    TaskPriority @default(medium)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime?    @updatedAt @map("updated_at")
 
   @@map("tasks")
 }

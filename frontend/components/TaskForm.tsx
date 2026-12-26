@@ -8,13 +8,13 @@ import { showToast } from "@/lib/toast";
 export default function TaskForm() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // اعتبارسنجی با Zod
-    const parseResult = taskSchema.safeParse({ title, description });
+    const parseResult = taskSchema.safeParse({ title, description, priority });
     if (!parseResult.success) {
       const firstError = parseResult.error.errors[0]?.message;
       showToast(firstError || "ورودی نامعتبر است", "error");
@@ -26,11 +26,12 @@ export default function TaskForm() {
       await createTask({
         title: parseResult.data.title,
         description: parseResult.data.description,
+        priority: parseResult.data.priority,
       });
       showToast("✓ وظیفه با موفقیت اضافه شد!", "success");
       setTitle("");
       setDescription("");
-      // تریگر رفرش لیست
+      setPriority("medium");
       window.dispatchEvent(new CustomEvent("tasks:refresh"));
     } catch (err: any) {
       showToast(err?.message || "خطا در ثبت وظیفه", "error");
@@ -41,23 +42,17 @@ export default function TaskForm() {
 
   return (
     <>
-      {/* آمار */}
       <div className="stats-bar">
         <div className="stat-item">
-          <span className="stat-number" id="total-tasks">
-            0
-          </span>
+          <span className="stat-number" id="total-tasks">0</span>
           <span className="stat-label">کل وظایف</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number" id="pending-tasks">
-            0
-          </span>
+          <span className="stat-number" id="pending-tasks">0</span>
           <span className="stat-label">در انتظار</span>
         </div>
       </div>
 
-      {/* فرم */}
       <form onSubmit={handleSubmit} className="task-form">
         <div className="form-header">
           <h2>وظیفه جدید</h2>
@@ -96,15 +91,22 @@ export default function TaskForm() {
           />
         </div>
 
-        <button type="submit" className="btn-submit" disabled={isSubmitting}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+        <div className="input-group">
+          <label htmlFor="priority">اولویت وظیفه</label>
+          <select
+            id="priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
+            className="priority-select"
           >
+            <option value="low">کم (Low)</option>
+            <option value="medium">متوسط (Medium)</option>
+            <option value="high">زیاد (High)</option>
+          </select>
+        </div>
+
+        <button type="submit" className="btn-submit" disabled={isSubmitting}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>

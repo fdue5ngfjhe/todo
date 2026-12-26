@@ -1,25 +1,24 @@
 import { prisma } from "../db/prisma";
 import { CreateTaskInput, UpdateTaskInput } from "../validators/taskSchema";
 
-// نوع رکورد وظیفه (مستقل از prisma generate تا تست‌ها بدون کلاینت تولیدشده هم کامپایل شوند)
 type TaskRecord = {
     id: number;
     title: string;
     description: string | null;
     status: "incomplete" | "in_progress" | "completed";
+    priority: "low" | "medium" | "high";
     createdAt: Date;
     updatedAt: Date | null;
 };
 
-// تبدیل خروجی Prisma به فرمت مورد انتظار فرانت
 function formatTask(task: TaskRecord) {
     return {
         id: task.id,
         title: task.title,
         description: task.description,
         status: task.status,
+        priority: task.priority,
         created_at: task.createdAt.toISOString(),
-        // اگر updatedAt وجود داشت، تبدیل به رشته کن، وگرنه createdAt را بفرست
         updated_at: task.updatedAt ? task.updatedAt.toISOString() : task.createdAt.toISOString(),
     };
 }
@@ -37,6 +36,7 @@ export const taskService = {
             data: {
                 title: input.title,
                 description: input.description?.trim() || null,
+                priority: input.priority || "medium",
             },
         });
         return formatTask(task);
@@ -52,6 +52,7 @@ export const taskService = {
                 ...(input.title !== undefined && { title: input.title }),
                 ...(input.description !== undefined && { description: input.description?.trim() || null }),
                 ...(input.status !== undefined && { status: input.status }),
+                ...(input.priority !== undefined && { priority: input.priority }),
             },
         });
         return formatTask(task);
@@ -65,7 +66,6 @@ export const taskService = {
         return { success: true };
     },
 
-    // تابع تغییر وضعیت (Toggle)
     async toggleStatus(id: number) {
         const existingTask = await prisma.task.findUnique({ where: { id } });
         if (!existingTask) throw new Error("NOT_FOUND");

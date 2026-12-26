@@ -12,6 +12,7 @@ export const taskSchema = z.object({
     .max(500, "توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد")
     .optional()
     .or(z.literal("")),
+  priority: z.enum(["low", "medium", "high"]).optional(),
 });
 
 export type TaskInput = z.infer<typeof taskSchema>;

@@ -15,12 +15,14 @@ interface EditModalProps {
 export default function EditModal({ task, onClose, onRefresh }: EditModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
+      setPriority(task.priority || "medium");
     }
   }, [task]);
 
@@ -29,7 +31,7 @@ export default function EditModal({ task, onClose, onRefresh }: EditModalProps) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const parseResult = taskSchema.safeParse({ title, description });
+    const parseResult = taskSchema.safeParse({ title, description, priority });
     if (!parseResult.success) {
       const firstError = parseResult.error.errors[0]?.message;
       showToast(firstError || "ورودی نامعتبر است", "error");
@@ -41,6 +43,7 @@ export default function EditModal({ task, onClose, onRefresh }: EditModalProps) 
       await updateTask(task.id, {
         title: parseResult.data.title,
         description: parseResult.data.description,
+        priority: parseResult.data.priority,
       });
       showToast("✓ وظیفه با موفقیت ویرایش شد", "success");
       onRefresh();
@@ -94,6 +97,19 @@ export default function EditModal({ task, onClose, onRefresh }: EditModalProps) 
               rows={3}
               maxLength={500}
             />
+          </div>
+          <div className="input-group">
+            <label htmlFor="edit-priority">اولویت وظیفه</label>
+            <select
+              id="edit-priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
+              className="priority-select"
+            >
+              <option value="low">کم (Low)</option>
+              <option value="medium">متوسط (Medium)</option>
+              <option value="high">زیاد (High)</option>
+            </select>
           </div>
           <div className="modal-actions">
             <button type="button" className="btn-cancel" onClick={onClose}>

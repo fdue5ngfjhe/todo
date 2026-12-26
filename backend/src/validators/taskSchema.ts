@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const priorityEnum = z.enum(["low", "medium", "high"]);
+
 export const createTaskSchema = z.object({
     title: z
         .string({ required_error: "عنوان الزامی است" })
@@ -9,12 +11,12 @@ export const createTaskSchema = z.object({
     description: z
         .string()
         .trim()
-        .max(500, "توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد")
+        .max(500, "توضیحات نباید بیشتر از 500 کاراکتر باشد")
         .optional()
         .or(z.literal("")),
+    priority: priorityEnum.optional(),
 });
 
-// اسکیمای جدید برای ویرایش
 export const updateTaskSchema = z.object({
     title: z
         .string()
@@ -25,12 +27,13 @@ export const updateTaskSchema = z.object({
     description: z
         .string()
         .trim()
-        .max(500, "توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد")
+        .max(500, "توضیحات نباید بیشتر از 500 کاراکتر باشد")
         .optional()
-        .nullable(), // اجازه می‌دهیم توضیحات پاک شود (null)
+        .nullable(),
     status: z
         .enum(["incomplete", "in_progress", "completed"])
         .optional(),
+    priority: priorityEnum.optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
