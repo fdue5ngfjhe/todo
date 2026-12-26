@@ -14,7 +14,6 @@ jest.mock('../db/prisma', () => ({
   },
 }));
 
-// نوع‌دهی ساده به mockها (مستقل از نوع‌های تولیدشده‌ی Prisma)
 const mockPrisma = prisma as unknown as {
   task: {
     findMany: jest.Mock;
@@ -38,6 +37,7 @@ describe('Task Service', () => {
         title: 'تسک ۱',
         description: 'توضیح ۱',
         status: 'incomplete',
+        priority: 'medium',
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -46,6 +46,7 @@ describe('Task Service', () => {
         title: 'تسک ۲',
         description: 'توضیح ۲',
         status: 'completed',
+        priority: 'high',
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -54,6 +55,8 @@ describe('Task Service', () => {
 
     const result = await taskService.getAll();
     expect(result).toHaveLength(2);
+    expect(result[0].priority).toBe('medium');
+    expect(result[1].priority).toBe('high');
     expect(mockPrisma.task.findMany).toHaveBeenCalledTimes(1);
     expect(mockPrisma.task.findMany).toHaveBeenCalledWith({
       orderBy: { createdAt: 'desc' },
@@ -67,6 +70,7 @@ describe('Task Service', () => {
       title: 'تسک',
       description: null,
       status: 'incomplete',
+      priority: 'medium',
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -90,6 +94,7 @@ describe('Task Service', () => {
       title: 'تسک',
       description: null,
       status: 'completed',
+      priority: 'medium',
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -116,15 +121,17 @@ describe('Task Service', () => {
       title: 'تسک جدید',
       description: 'توضیح',
       status: 'incomplete',
+      priority: 'high',
       createdAt: new Date(),
       updatedAt: new Date(),
     };
     mockPrisma.task.create.mockResolvedValue(newTask);
 
-    const result = await taskService.create({ title: 'تسک جدید', description: 'توضیح' });
+    const result = await taskService.create({ title: 'تسک جدید', description: 'توضیح', priority: 'high' });
     expect(result.title).toBe('تسک جدید');
+    expect(result.priority).toBe('high');
     expect(mockPrisma.task.create).toHaveBeenCalledWith({
-      data: { title: 'تسک جدید', description: 'توضیح' },
+      data: { title: 'تسک جدید', description: 'توضیح', priority: 'high' },
     });
   });
 
@@ -140,5 +147,45 @@ describe('Task Service', () => {
     mockPrisma.task.findUnique.mockResolvedValue(null);
 
     await expect(taskService.toggleStatus(999)).rejects.toThrow('NOT_FOUND');
+  });
+
+  // تست ایجاد وظیفه با اولویت پیش‌فرض medium
+  test('create بدون priority باید پیش‌فرض medium بدهد', async () => {
+    const newTask = {
+      id: 11,
+      title: 'تسک بدون اولویت',
+      description: null,
+      status: 'incomplete',
+      priority: 'medium',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    mockPrisma.task.create.mockResolvedValue(newTask);
+
+    const result = await taskService.create({ title: 'تسک بدون اولویت' });
+    expect(result.priority).toBe('medium');
+    expect(mockPrisma.task.create).toHaveBeenCalledWith({
+      data: { title: 'تسک بدون اولویت', description: null, priority: 'medium' },
+    });
+  });
+
+  // تست ویرایش اولویت
+  test('update باید اولویت را تغییر دهد', async () => {
+    const existingTask = {
+      id: 1,
+      title: 'تسک',
+      description: null,
+      status: 'incomplete',
+      priority: 'low',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const updatedTask = { ...existingTask, priority: 'high' };
+
+    mockPrisma.task.findUnique.mockResolvedValue(existingTask);
+    mockPrisma.task.update.mockResolvedValue(updatedTask);
+
+    const result = await taskService.update(1, { priority: 'high' });
+    expect(result.priority).toBe('high');
   });
 });

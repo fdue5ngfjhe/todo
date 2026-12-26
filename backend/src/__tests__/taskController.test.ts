@@ -13,7 +13,6 @@ jest.mock('../services/taskService', () => ({
   },
 }));
 
-// نوع‌دهی ساده به mockها تا مقدار status به‌صورت string ساده هم پذیرفته شود
 const mockTaskService = taskService as unknown as Record<
   'getAll' | 'create' | 'update' | 'delete' | 'toggleStatus',
   jest.Mock
@@ -31,6 +30,7 @@ describe('Task API Endpoints', () => {
       title: 'خرید کتاب',
       description: 'از فروشگاه',
       status: 'incomplete',
+      priority: 'medium',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -52,6 +52,7 @@ describe('Task API Endpoints', () => {
       title: 'خرید کتاب درسی',
       description: 'از فروشگاه',
       status: 'incomplete',
+      priority: 'high',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -59,10 +60,11 @@ describe('Task API Endpoints', () => {
 
     const res = await request(app)
       .put('/api/tasks/1')
-      .send({ title: 'خرید کتاب درسی' });
+      .send({ title: 'خرید کتاب درسی', priority: 'high' });
 
     expect(res.status).toBe(200);
     expect(res.body.title).toBe('خرید کتاب درسی');
+    expect(res.body.priority).toBe('high');
   });
 
   // TC-11: DELETE /api/tasks/:id - حذف وظیفه
@@ -92,6 +94,7 @@ describe('Task API Endpoints', () => {
         title: 'تسک ۱',
         description: null,
         status: 'incomplete',
+        priority: 'medium',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       },
@@ -102,6 +105,7 @@ describe('Task API Endpoints', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
+    expect(res.body[0].priority).toBe('medium');
   });
 
   // POST /api/tasks با عنوان خالی - اعتبارسنجی سرور
@@ -120,6 +124,7 @@ describe('Task API Endpoints', () => {
       title: 'تسک',
       description: null,
       status: 'completed',
+      priority: 'medium',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -137,5 +142,14 @@ describe('Task API Endpoints', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('ok', true);
+  });
+
+  // POST /api/tasks با اولویت نامعتبر
+  test('POST /api/tasks با اولویت نامعتبر - 400', async () => {
+    const res = await request(app)
+      .post('/api/tasks')
+      .send({ title: 'تسک تست', priority: 'urgent' });
+
+    expect(res.status).toBe(400);
   });
 });

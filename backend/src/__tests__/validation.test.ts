@@ -3,12 +3,13 @@ import { createTaskSchema, updateTaskSchema } from '../validators/taskSchema';
 describe('Task Validation (Zod Schema)', () => {
   // TC-01: ثبت وظیفه با داده‌های معتبر
   test('TC-01: ثبت وظیفه با داده‌های معتبر', () => {
-    const validData = { title: 'خرید کتاب', description: 'از فروشگاه' };
+    const validData = { title: 'خرید کتاب', description: 'از فروشگاه', priority: 'high' };
     const result = createTaskSchema.safeParse(validData);
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.title).toBe('خرید کتاب');
       expect(result.data.description).toBe('از فروشگاه');
+      expect(result.data.priority).toBe('high');
     }
   });
 
@@ -49,9 +50,8 @@ describe('Task Validation (Zod Schema)', () => {
 
   // TC-08: ویرایش با عنوان خالی (Negative)
   test('TC-08: ویرایش با عنوان خالی (Negative)', () => {
-    const invalidData = { title: '   ' }; // فقط فاصله
+    const invalidData = { title: '   ' };
     const result = updateTaskSchema.safeParse(invalidData);
-    // چون title در updateTaskSchema optional است، باید trim شود
     expect(result.success).toBe(false);
   });
 
@@ -64,7 +64,7 @@ describe('Task Validation (Zod Schema)', () => {
 
   // تست updateTaskSchema با داده معتبر
   test('updateTaskSchema با داده معتبر', () => {
-    const validData = { title: 'عنوان جدید', description: 'توضیح جدید' };
+    const validData = { title: 'عنوان جدید', description: 'توضیح جدید', priority: 'low' };
     const result = updateTaskSchema.safeParse(validData);
     expect(result.success).toBe(true);
   });
@@ -80,6 +80,23 @@ describe('Task Validation (Zod Schema)', () => {
   test('updateTaskSchema با status نامعتبر', () => {
     const invalidData = { status: 'done' };
     const result = updateTaskSchema.safeParse(invalidData);
+    expect(result.success).toBe(false);
+  });
+
+  // تست priority معتبر در createTaskSchema
+  test('createTaskSchema با priority معتبر (medium)', () => {
+    const validData = { title: 'تست اولویت', priority: 'medium' };
+    const result = createTaskSchema.safeParse(validData);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.priority).toBe('medium');
+    }
+  });
+
+  // تست priority نامعتبر در createTaskSchema
+  test('createTaskSchema با priority نامعتبر', () => {
+    const invalidData = { title: 'تست اولویت', priority: 'urgent' };
+    const result = createTaskSchema.safeParse(invalidData);
     expect(result.success).toBe(false);
   });
 });
