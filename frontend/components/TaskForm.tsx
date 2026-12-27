@@ -42,17 +42,6 @@ export default function TaskForm() {
 
   return (
     <>
-      <div className="stats-bar">
-        <div className="stat-item">
-          <span className="stat-number" id="total-tasks">0</span>
-          <span className="stat-label">کل وظایف</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-number" id="pending-tasks">0</span>
-          <span className="stat-label">در انتظار</span>
-        </div>
-      </div>
-
       <form onSubmit={handleSubmit} className="task-form">
         <div className="form-header">
           <h2>وظیفه جدید</h2>
