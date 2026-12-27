@@ -42,9 +42,11 @@ Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL
 شماره Issue هر خطا: BUG-04: #4 ، BUG-05: #5 ، BUG-06: #6
 
 ## محیط اجرای نتایج بالا
-PostgreSQL 16 محلی؛ migrationها با `psql` اعمال شدند. چون دانلود موتور بومی Prisma در محیط اجرا ممکن نبود،
-آزمون‌های یکپارچگی و بررسی رابط کاربری با Prisma 6.19 در حالت `engineType = "client"` و آداپتور `pg` (در یک کپی موقت) اجرا شدند.
-**پیش از انتشار، دستورهای بالا با تنظیمات اصلی پروژه دوباره اجرا و خروجی در Pull Request ثبت شود.**
+GitHub Actions (فایل `.github/workflows/test.yml`)، PostgreSQL 16، Node 20 و تنظیمات اصلی Prisma پروژه.
+آزمون رگرسیون، آزمون ارتقا از `v1.0.0` با `prisma migrate deploy`، آزمون‌های TC-P01 و TC-P02 و ساخت فرانت‌اند همه Passed.
+گزارش اجرا: https://github.com/fdue5ngfjhe/todo/actions/runs/52100580683
+
+تصاویر زیر جداگانه روی محیط محلی (با موتور جایگزین Prisma) گرفته شده‌اند.
 
 ## تصاویر
 ![حالت روشن](ui-priority-light.png)
